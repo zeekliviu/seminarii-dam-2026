@@ -132,6 +132,9 @@ public class AddActivity extends AppCompatActivity {
             boolean activ = idBifat == binding.rbActiv.getId();
 
             Abonament abonament = new Abonament(nume, observatii, cost, nrPersoane, frecventa, activ, data);
+            if(existent != null) {
+                abonament.setId(existent.getId());
+            }
             Log.d("AddActivity", abonament.toString());
             Toast.makeText(this, "Salvat: " + abonament.toString(), Toast.LENGTH_LONG).show();
 

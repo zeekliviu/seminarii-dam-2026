@@ -30,6 +30,8 @@ import java.util.concurrent.Executors;
 
 import ro.ase.semdam.adapters.CustomAdapter;
 import ro.ase.semdam.databinding.ActivityMainBinding;
+import ro.ase.semdam.date.AbonamentDao;
+import ro.ase.semdam.date.AppDatabase;
 import ro.ase.semdam.domeniu.Abonament;
 import ro.ase.semdam.json.IncarcareJson;
 
@@ -124,6 +126,15 @@ public class MainActivity extends AppCompatActivity {
         executor = Executors.newSingleThreadExecutor();
         mainHandler = new Handler(Looper.getMainLooper());
 
+        executor.execute(() -> {
+            List<Abonament> dinDb = AppDatabase.getInstance(this).abonamentDao().getAll();
+            mainHandler.post(() -> {
+               abonamente.clear();
+               abonamente.addAll(dinDb);
+               adapter.notifyDataSetChanged();
+            });
+        });
+
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -152,14 +163,33 @@ public class MainActivity extends AppCompatActivity {
                     {
                         if(pozSelectie >= 0)
                         {
-                            abonamente.set(pozSelectie, abonamentPrimit);
+                            executor.execute(() -> {
+                                AbonamentDao dao = AppDatabase.getInstance(this).abonamentDao();
+                                dao.update(abonamentPrimit);
+                                List<Abonament> dinDb = AppDatabase.getInstance(this).abonamentDao().getAll();
+                                mainHandler.post(() -> {
+                                    abonamente.clear();
+                                    abonamente.addAll(dinDb);
+                                    adapter.notifyDataSetChanged();
+                                });
+                            });
                         }
                         else {
-                            abonamente.add(abonamentPrimit);
+                            executor.execute(() -> {
+                                AbonamentDao abonamentDao = AppDatabase.getInstance(this).abonamentDao();
+                                long id = abonamentDao.insert(abonamentPrimit);
+                                abonamentPrimit.setId(id);
+                                List<Abonament> dinDb = AppDatabase.getInstance(this).abonamentDao().getAll();
+                                mainHandler.post(() -> {
+                                    abonamente.clear();
+                                    abonamente.addAll(dinDb);
+                                    adapter.notifyDataSetChanged();
+                                });
+                            });
                         }
                         Toast.makeText(this,   abonamentPrimit.toString(), Toast.LENGTH_LONG).show();
 //                        abonamente.add(abonamentPrimit);
-                        adapter.notifyDataSetChanged();
+                        //adapter.notifyDataSetChanged();
                     }
                 }
         }
@@ -188,8 +218,17 @@ public class MainActivity extends AppCompatActivity {
                     .setTitle("Stergere abonament")
                     .setMessage("Sigur stergi abonamentul?")
                     .setPositiveButton("Da", (d, w) -> {
-                        abonamente.remove(position);
-                        adapter.notifyDataSetChanged();
+                        executor.execute(() -> {
+                            Abonament deSters = abonamente.get(position);
+                            AbonamentDao dao = AppDatabase.getInstance(this).abonamentDao();
+                            dao.delete(deSters);
+                            List<Abonament> dinDb = dao.getAll();
+                            mainHandler.post(() -> {
+                               abonamente.clear();
+                               abonamente.addAll(dinDb);
+                               adapter.notifyDataSetChanged();
+                            });
+                        });
                     })
                     .setNegativeButton("Nu", null)
                     .show();

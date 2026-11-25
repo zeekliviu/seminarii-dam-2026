@@ -1,8 +1,11 @@
 package ro.ase.semdam.domeniu;
 
+import androidx.room.TypeConverter;
+
 public enum Frecventa {
     LUNAR, ANUAL, SAPTAMANAL;
 
+    @TypeConverter
     public static Frecventa dinEticheta(String eticheta) {
         return switch (eticheta) {
             case "Lunar" -> LUNAR;
@@ -11,6 +14,7 @@ public enum Frecventa {
         };
     }
 
+    @TypeConverter
     public static String etichetaDin(Frecventa frecventa) {
         return switch (frecventa) {
             case LUNAR -> "Lunar";
