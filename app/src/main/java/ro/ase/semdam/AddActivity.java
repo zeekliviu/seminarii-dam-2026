@@ -125,6 +125,10 @@ public class AddActivity extends AppCompatActivity {
             }
             boolean nou = idBifat == binding.rbNou.getId();
             Anunt anunt = new Anunt(titlu, descriere, pret, cantitate, categorie, nou, dataPublicare);
+            if(existent != null)
+            {
+                anunt.setId(existent.getId());
+            }
             Log.d("AddActivity", anunt.toString());
             //Toast.makeText(this, "Salvat: " + anunt.toString(), Toast.LENGTH_SHORT).show();
 

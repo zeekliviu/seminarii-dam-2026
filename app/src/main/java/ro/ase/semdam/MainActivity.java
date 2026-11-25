@@ -32,6 +32,8 @@ import java.util.concurrent.Executors;
 
 import ro.ase.semdam.adapters.CustomAdapter;
 import ro.ase.semdam.databinding.ActivityMainBinding;
+import ro.ase.semdam.date.AnuntDao;
+import ro.ase.semdam.date.AppDatabase;
 import ro.ase.semdam.domeniu.Anunt;
 import ro.ase.semdam.json.IncarcareJson;
 
@@ -127,6 +129,15 @@ public class MainActivity extends AppCompatActivity {
         executor = Executors.newSingleThreadExecutor();
         mainHandler = new Handler(Looper.getMainLooper());
 
+        executor.execute(() -> {
+            List<Anunt> dinDb = AppDatabase.getInstance(this).anuntDao().getAll();
+            mainHandler.post(() -> {
+                anunturi.clear();
+                anunturi.addAll(dinDb);
+                adapter.notifyDataSetChanged();
+            });
+        });
+
         // View Binding: decomentați getRoot (+ binding.main / binding.btnToast mai jos)
         // setContentView(binding.getRoot());
         // Varianta clasică: R.layout + findViewById (pereche)
@@ -168,11 +179,29 @@ public class MainActivity extends AppCompatActivity {
                     int pozSelectie = result.getData().getIntExtra("pozitie", -1);
                     if(pozSelectie >= 0)
                     {
-                        anunturi.set(pozSelectie, anuntPrimit);
+                        executor.execute(() -> {
+                            AnuntDao dao = AppDatabase.getInstance(this).anuntDao();
+                            dao.update(anuntPrimit);
+                            List<Anunt> dinDb = AppDatabase.getInstance(this).anuntDao().getAll();
+                            mainHandler.post(() -> {
+                                anunturi.clear();
+                                anunturi.addAll(dinDb);
+                                adapter.notifyDataSetChanged();
+                            });
+                        });
                     }
                     else {
-                        Toast.makeText(this, anuntPrimit.toString(), Toast.LENGTH_LONG).show();
-                        anunturi.add(anuntPrimit);
+                        executor.execute(() -> {
+                            AnuntDao dao = AppDatabase.getInstance(this).anuntDao();
+                            long id = dao.insert(anuntPrimit);
+                            anuntPrimit.setId(id);
+                            List<Anunt> dinDb = AppDatabase.getInstance(this).anuntDao().getAll();
+                            mainHandler.post(() -> {
+                                anunturi.clear();
+                                anunturi.addAll(dinDb);
+                                adapter.notifyDataSetChanged();
+                            });
+                        });
                     }
                     adapter.notifyDataSetChanged();
                 }
@@ -201,8 +230,16 @@ public class MainActivity extends AppCompatActivity {
                     .setTitle("Stergere")
                     .setMessage("Stergeti elementul?")
                     .setPositiveButton("Da", (d, w) -> {
-                        anunturi.remove(position);
-                        adapter.notifyDataSetChanged();
+                        executor.execute(() -> {
+                            Anunt deSters = anunturi.get(position);
+                            AppDatabase.getInstance(this).anuntDao().delete(deSters);
+                            List<Anunt> dinDb = AppDatabase.getInstance(this).anuntDao().getAll();
+                            mainHandler.post(() -> {
+                                anunturi.clear();
+                                anunturi.addAll(dinDb);
+                                adapter.notifyDataSetChanged();
+                            });
+                        });
                     })
                     .setNegativeButton("Nu", null)
                     .show();

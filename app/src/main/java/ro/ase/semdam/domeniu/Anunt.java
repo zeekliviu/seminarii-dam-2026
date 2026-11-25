@@ -1,9 +1,16 @@
 package ro.ase.semdam.domeniu;
 
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
+
 import java.io.Serializable;
 import java.time.LocalDate;
 
+@Entity(tableName = "anunturi")
 public class Anunt implements Serializable {
+    @PrimaryKey(autoGenerate = true)
+    private long id;
     private String titlu;
     private String descriere;
     private double pret;
@@ -68,7 +75,27 @@ public class Anunt implements Serializable {
         this.dataPublicare = dataPublicare;
     }
 
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    @Ignore
     public Anunt(String titlu, String descriere, double pret, int cantitate, Categorie categorie, boolean nou, LocalDate dataPublicare) {
+        this.titlu = titlu;
+        this.descriere = descriere;
+        this.pret = pret;
+        this.cantitate = cantitate;
+        this.categorie = categorie;
+        this.nou = nou;
+        this.dataPublicare = dataPublicare;
+    }
+
+    public Anunt(long id, String titlu, String descriere, double pret, int cantitate, Categorie categorie, boolean nou, LocalDate dataPublicare) {
+        this.id = id;
         this.titlu = titlu;
         this.descriere = descriere;
         this.pret = pret;
