@@ -24,6 +24,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,6 +54,32 @@ public class MainActivity extends AppCompatActivity {
 
     private List<Anunt> anunturi = new ArrayList<>();
     private ArrayAdapter<Anunt> adapter;
+
+    private boolean modCloud = false;
+    private final List<String> cheiCloud = new ArrayList<>();
+    private DatabaseReference refCloud;
+
+    private final ValueEventListener cloudListener = new ValueEventListener() {
+        @Override
+        public void onDataChange(@NonNull DataSnapshot snapshot) {
+            anunturi.clear();
+            cheiCloud.clear();
+            for(DataSnapshot copil : snapshot.getChildren()) {
+                Anunt a = Anunt.dinFirebase(copil);
+                if(a == null) {
+                    continue;
+                }
+                anunturi.add(a);
+                cheiCloud.add(copil.getKey());
+            }
+            adapter.notifyDataSetChanged();
+        }
+
+        @Override
+        public void onCancelled(@NonNull DatabaseError error) {
+            Toast.makeText(MainActivity.this, error.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    };
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -138,6 +169,30 @@ public class MainActivity extends AppCompatActivity {
             });
         });
 
+        refCloud = FirebaseDatabase.getInstance().getReference("anunturi");
+
+        binding.swCloud.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            modCloud = isChecked;
+            if(modCloud) {
+                anunturi.clear();
+                cheiCloud.clear();
+                adapter.notifyDataSetChanged();
+                refCloud.addValueEventListener(cloudListener);
+            }
+            else {
+                refCloud.removeEventListener(cloudListener);
+                cheiCloud.clear();
+                executor.execute(() -> {
+                    List<Anunt> dinDb = AppDatabase.getInstance(this).anuntDao().getAll();
+                    mainHandler.post(() -> {
+                        anunturi.clear();
+                        anunturi.addAll(dinDb);
+                        adapter.notifyDataSetChanged();
+                    });
+                });
+            }
+        });
+
         // View Binding: decomentați getRoot (+ binding.main / binding.btnToast mai jos)
         // setContentView(binding.getRoot());
         // Varianta clasică: R.layout + findViewById (pereche)
@@ -177,31 +232,45 @@ public class MainActivity extends AppCompatActivity {
                 if(anuntPrimit != null)
                 {
                     int pozSelectie = result.getData().getIntExtra("pozitie", -1);
-                    if(pozSelectie >= 0)
-                    {
-                        executor.execute(() -> {
-                            AnuntDao dao = AppDatabase.getInstance(this).anuntDao();
-                            dao.update(anuntPrimit);
-                            List<Anunt> dinDb = AppDatabase.getInstance(this).anuntDao().getAll();
-                            mainHandler.post(() -> {
-                                anunturi.clear();
-                                anunturi.addAll(dinDb);
-                                adapter.notifyDataSetChanged();
-                            });
-                        });
+                    if(modCloud) {
+                        if(pozSelectie >= 0) {
+                            String cheie = cheiCloud.get(pozSelectie);
+                            refCloud.child(cheie).setValue(anuntPrimit.pentruFirebase());
+                        }
+                        else {
+                            String cheie = refCloud.push().getKey();
+                            if(cheie != null) {
+                                refCloud.child(cheie).setValue(anuntPrimit.pentruFirebase());
+                            }
+                        }
                     }
                     else {
-                        executor.execute(() -> {
-                            AnuntDao dao = AppDatabase.getInstance(this).anuntDao();
-                            long id = dao.insert(anuntPrimit);
-                            anuntPrimit.setId(id);
-                            List<Anunt> dinDb = AppDatabase.getInstance(this).anuntDao().getAll();
-                            mainHandler.post(() -> {
-                                anunturi.clear();
-                                anunturi.addAll(dinDb);
-                                adapter.notifyDataSetChanged();
+                        if(pozSelectie >= 0)
+                        {
+                            executor.execute(() -> {
+                                AnuntDao dao = AppDatabase.getInstance(this).anuntDao();
+                                dao.update(anuntPrimit);
+                                List<Anunt> dinDb = AppDatabase.getInstance(this).anuntDao().getAll();
+                                mainHandler.post(() -> {
+                                    anunturi.clear();
+                                    anunturi.addAll(dinDb);
+                                    adapter.notifyDataSetChanged();
+                                });
                             });
-                        });
+                        }
+                        else {
+                            executor.execute(() -> {
+                                AnuntDao dao = AppDatabase.getInstance(this).anuntDao();
+                                long id = dao.insert(anuntPrimit);
+                                anuntPrimit.setId(id);
+                                List<Anunt> dinDb = AppDatabase.getInstance(this).anuntDao().getAll();
+                                mainHandler.post(() -> {
+                                    anunturi.clear();
+                                    anunturi.addAll(dinDb);
+                                    adapter.notifyDataSetChanged();
+                                });
+                            });
+                        }
                     }
                     adapter.notifyDataSetChanged();
                 }
@@ -230,16 +299,21 @@ public class MainActivity extends AppCompatActivity {
                     .setTitle("Stergere")
                     .setMessage("Stergeti elementul?")
                     .setPositiveButton("Da", (d, w) -> {
-                        executor.execute(() -> {
-                            Anunt deSters = anunturi.get(position);
-                            AppDatabase.getInstance(this).anuntDao().delete(deSters);
-                            List<Anunt> dinDb = AppDatabase.getInstance(this).anuntDao().getAll();
-                            mainHandler.post(() -> {
-                                anunturi.clear();
-                                anunturi.addAll(dinDb);
-                                adapter.notifyDataSetChanged();
+                        if(modCloud) {
+                            String cheie = cheiCloud.get(position);
+                            refCloud.child(cheie).removeValue();
+                        } else {
+                            executor.execute(() -> {
+                                Anunt deSters = anunturi.get(position);
+                                AppDatabase.getInstance(this).anuntDao().delete(deSters);
+                                List<Anunt> dinDb = AppDatabase.getInstance(this).anuntDao().getAll();
+                                mainHandler.post(() -> {
+                                    anunturi.clear();
+                                    anunturi.addAll(dinDb);
+                                    adapter.notifyDataSetChanged();
+                                });
                             });
-                        });
+                        }
                     })
                     .setNegativeButton("Nu", null)
                     .show();

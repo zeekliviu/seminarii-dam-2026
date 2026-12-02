@@ -4,8 +4,12 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+import com.google.firebase.database.DataSnapshot;
+
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 
 @Entity(tableName = "anunturi")
 public class Anunt implements Serializable {
@@ -116,5 +120,36 @@ public class Anunt implements Serializable {
                 ", nou=" + nou +
                 ", dataPublicare=" + dataPublicare +
                 '}';
+    }
+
+
+    public Map<String, Object> pentruFirebase() {
+        Map<String, Object> m = new HashMap<>();
+        m.put("titlu", titlu);
+        m.put("descriere", descriere);
+        m.put("pret", pret);
+        m.put("cantitate", cantitate);
+        m.put("categorie", Categorie.etichetaDin(categorie));
+        m.put("nou", nou);
+        m.put("dataPublicare", dataPublicare.toString());
+        return m;
+    }
+
+    public static Anunt dinFirebase(DataSnapshot copil) {
+        if(copil == null) {
+            return null;
+        }
+        String titlu = copil.child("titlu").getValue(String.class);
+        String descriere = copil.child("descriere").getValue(String.class);
+        Double pret = copil.child("pret").getValue(Double.class);
+        Integer cantitate = copil.child("cantitate").getValue(Integer.class);
+        String categorie = copil.child("categorie").getValue(String.class);
+        Boolean nou = copil.child("nou").getValue(Boolean.class);
+        String dataPublicare = copil.child("dataPublicare").getValue(String.class);
+        if(titlu == null || descriere == null || pret == null || cantitate == null || categorie == null || nou == null || dataPublicare == null)
+        {
+            return null;
+        }
+        return new Anunt(titlu, descriere, pret, cantitate, Categorie.dinEticheta(categorie), nou, LocalDate.parse(dataPublicare));
     }
 }
