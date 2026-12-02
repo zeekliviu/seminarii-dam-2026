@@ -6,4 +6,5 @@
     <string name="eur">EUR:</string>
     <string name="usd">USD:</string>
     <string name="actualizeaza">Actualizeaza</string>
+    <string name="local_cloud">Local / Cloud</string>
 </resources>

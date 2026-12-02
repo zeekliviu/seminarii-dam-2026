@@ -4,8 +4,12 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+import com.google.firebase.database.DataSnapshot;
+
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 
 @Entity(tableName = "abonamente")
 public class Abonament implements Serializable {
@@ -116,5 +120,33 @@ public class Abonament implements Serializable {
                 ", activ=" + activ +
                 ", dataReinnoire=" + dataReinnoire +
                 '}';
+    }
+
+    public Map<String, Object> pentruFirebase() {
+        Map<String, Object> m = new HashMap<>();
+        m.put("nume", nume);
+        m.put("observatii", observatii);
+        m.put("cost", cost);
+        m.put("nrPersoane", nrPersoane);
+        m.put("frecventa", Frecventa.etichetaDin(frecventa));
+        m.put("activ", activ);
+        m.put("dataReinnoire", dataReinnoire.toString());
+        return m;
+    }
+    public static Abonament dinFirebase(DataSnapshot copil) {
+        if(copil == null) {
+            return null;
+        }
+        String nume = copil.child("nume").getValue(String.class);
+        String observatii = copil.child("observatii").getValue(String.class);
+        Double cost = copil.child("cost").getValue(Double.class);
+        Integer nrPersoane = copil.child("nrPersoane").getValue(Integer.class);
+        String frecventa = copil.child("frecventa").getValue(String.class);
+        Boolean activ = copil.child("activ").getValue(Boolean.class);
+        String dataReinnoire = copil.child("dataReinnoire").getValue(String.class);
+        if(nume == null || observatii == null || cost == null || nrPersoane == null || frecventa == null || activ == null || dataReinnoire == null) {
+            return null;
+        }
+        return new Abonament(nume, observatii, cost, nrPersoane, Frecventa.dinEticheta(frecventa), activ, LocalDate.parse(dataReinnoire));
     }
 }

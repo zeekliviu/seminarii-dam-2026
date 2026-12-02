@@ -23,6 +23,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -48,6 +54,31 @@ public class MainActivity extends AppCompatActivity {
 
     private ExecutorService executor;
     private Handler mainHandler;
+
+    private boolean modCloud = false;
+    private final List<String> cheiCloud = new ArrayList<>();
+    private DatabaseReference refCloud;
+    private final ValueEventListener cloudListener = new ValueEventListener() {
+        @Override
+        public void onDataChange(@NonNull DataSnapshot snapshot) {
+            abonamente.clear();
+            cheiCloud.clear();
+            for(DataSnapshot copil: snapshot.getChildren()) {
+                Abonament a = Abonament.dinFirebase(copil);
+                if(a == null) {
+                    continue;
+                }
+                abonamente.add(a);
+                cheiCloud.add(copil.getKey());
+            }
+            adapter.notifyDataSetChanged();
+        }
+
+        @Override
+        public void onCancelled(@NonNull DatabaseError error) {
+            Toast.makeText(MainActivity.this, error.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    };
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -135,6 +166,29 @@ public class MainActivity extends AppCompatActivity {
             });
         });
 
+        refCloud = FirebaseDatabase.getInstance().getReference("abonamente");
+
+        binding.swCloud.setOnCheckedChangeListener(((compoundButton, b) -> {
+            modCloud = b;
+            if(modCloud) {
+               abonamente.clear();
+               cheiCloud.clear();
+               adapter.notifyDataSetChanged();
+               refCloud.addValueEventListener(cloudListener);
+            } else {
+                refCloud.removeEventListener(cloudListener);
+                cheiCloud.clear();
+                executor.execute(() -> {
+                    List<Abonament> dinDb = AppDatabase.getInstance(this).abonamentDao().getAll();
+                    mainHandler.post(() -> {
+                        abonamente.clear();
+                        abonamente.addAll(dinDb);
+                        adapter.notifyDataSetChanged();
+                    });
+                });
+            }
+        }));
+
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -161,31 +215,41 @@ public class MainActivity extends AppCompatActivity {
                     int pozSelectie = result.getData().getIntExtra("pozitie", -1);
                     if(abonamentPrimit != null)
                     {
-                        if(pozSelectie >= 0)
-                        {
-                            executor.execute(() -> {
-                                AbonamentDao dao = AppDatabase.getInstance(this).abonamentDao();
-                                dao.update(abonamentPrimit);
-                                List<Abonament> dinDb = AppDatabase.getInstance(this).abonamentDao().getAll();
-                                mainHandler.post(() -> {
-                                    abonamente.clear();
-                                    abonamente.addAll(dinDb);
-                                    adapter.notifyDataSetChanged();
+                        if(modCloud) {
+                            if(pozSelectie >= 0) {
+                                String cheie = cheiCloud.get(pozSelectie);
+                                refCloud.child(cheie).setValue(abonamentPrimit.pentruFirebase());
+                            } else {
+                                String cheie = refCloud.push().getKey();
+                                if(cheie != null) {
+                                    refCloud.child(cheie).setValue(abonamentPrimit.pentruFirebase());
+                                }
+                            }
+                        } else {
+                            if (pozSelectie >= 0) {
+                                executor.execute(() -> {
+                                    AbonamentDao dao = AppDatabase.getInstance(this).abonamentDao();
+                                    dao.update(abonamentPrimit);
+                                    List<Abonament> dinDb = AppDatabase.getInstance(this).abonamentDao().getAll();
+                                    mainHandler.post(() -> {
+                                        abonamente.clear();
+                                        abonamente.addAll(dinDb);
+                                        adapter.notifyDataSetChanged();
+                                    });
                                 });
-                            });
-                        }
-                        else {
-                            executor.execute(() -> {
-                                AbonamentDao abonamentDao = AppDatabase.getInstance(this).abonamentDao();
-                                long id = abonamentDao.insert(abonamentPrimit);
-                                abonamentPrimit.setId(id);
-                                List<Abonament> dinDb = AppDatabase.getInstance(this).abonamentDao().getAll();
-                                mainHandler.post(() -> {
-                                    abonamente.clear();
-                                    abonamente.addAll(dinDb);
-                                    adapter.notifyDataSetChanged();
+                            } else {
+                                executor.execute(() -> {
+                                    AbonamentDao abonamentDao = AppDatabase.getInstance(this).abonamentDao();
+                                    long id = abonamentDao.insert(abonamentPrimit);
+                                    abonamentPrimit.setId(id);
+                                    List<Abonament> dinDb = AppDatabase.getInstance(this).abonamentDao().getAll();
+                                    mainHandler.post(() -> {
+                                        abonamente.clear();
+                                        abonamente.addAll(dinDb);
+                                        adapter.notifyDataSetChanged();
+                                    });
                                 });
-                            });
+                            }
                         }
                         Toast.makeText(this,   abonamentPrimit.toString(), Toast.LENGTH_LONG).show();
 //                        abonamente.add(abonamentPrimit);
@@ -218,17 +282,22 @@ public class MainActivity extends AppCompatActivity {
                     .setTitle("Stergere abonament")
                     .setMessage("Sigur stergi abonamentul?")
                     .setPositiveButton("Da", (d, w) -> {
-                        executor.execute(() -> {
-                            Abonament deSters = abonamente.get(position);
-                            AbonamentDao dao = AppDatabase.getInstance(this).abonamentDao();
-                            dao.delete(deSters);
-                            List<Abonament> dinDb = dao.getAll();
-                            mainHandler.post(() -> {
-                               abonamente.clear();
-                               abonamente.addAll(dinDb);
-                               adapter.notifyDataSetChanged();
+                        if(modCloud) {
+                            String cheie = cheiCloud.get(position);
+                            refCloud.child(cheie).removeValue();
+                        } else {
+                            executor.execute(() -> {
+                                Abonament deSters = abonamente.get(position);
+                                AbonamentDao dao = AppDatabase.getInstance(this).abonamentDao();
+                                dao.delete(deSters);
+                                List<Abonament> dinDb = dao.getAll();
+                                mainHandler.post(() -> {
+                                    abonamente.clear();
+                                    abonamente.addAll(dinDb);
+                                    adapter.notifyDataSetChanged();
+                                });
                             });
-                        });
+                        }
                     })
                     .setNegativeButton("Nu", null)
                     .show();
