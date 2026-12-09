@@ -41,12 +41,13 @@ Seminariile cu live assignments: **3, 5, 7** și **11** (câte 5% fiecare). Fiec
 
 1. cel puțin **70% prezențe** la seminar (din **14** seminarii: 70% × 14 = 9,8, trunchiat → cel puțin **9** prezențe);
 2. cel puțin **4 prezențe** la curs;
-3. cel puțin **25%** din nota finală provenită din seminar.
+3. cel puțin **1,5 puncte din cele 5** ale seminarului (echivalentul notei **3,00 din 10** la seminar, adică 15% din nota finală).
 
-**Promovarea disciplinei** (ambele, cumulativ):
+**Promovarea disciplinei** (toate, cumulativ):
 
 1. îndeplinirea condițiilor de intrare în examen;
-2. nota finală cel puțin **5,00** (seminar 50% + examen grilă 50%).
+2. cel puțin **5,00** la examen (testul grilă);
+3. nota finală cel puțin **5,00** (seminar 50% + examen grilă 50%).
 
 ## Cum lucrăm la seminar
 
