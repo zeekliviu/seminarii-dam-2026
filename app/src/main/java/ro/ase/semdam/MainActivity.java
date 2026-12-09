@@ -144,6 +144,11 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(this, SecondActivity.class));
             return true;
         }
+        if(id == R.id.action_grafic) {
+            BarChartActivity.sursa = anunturi;
+            startActivity(new Intent(this, BarChartActivity.class));
+            return true;
+        }
         return super.onOptionsItemSelected(item);
     }
 
