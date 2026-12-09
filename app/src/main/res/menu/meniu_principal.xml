@@ -28,4 +28,10 @@
         android:id="@+id/action_ultima"
         android:title="Ultima incarcare"
         app:showAsAction="never"/>
+
+    <item
+        android:id="@+id/action_barchart"
+        android:title="Grafic"
+        app:showAsAction="never"
+        />
 </menu>

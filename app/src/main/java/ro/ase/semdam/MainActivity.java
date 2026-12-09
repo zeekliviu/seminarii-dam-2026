@@ -141,6 +141,11 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(this, SecondActivity.class));
             return true;
         }
+        if(id == R.id.action_barchart) {
+            BarChartActivity.sursa = abonamente;
+            startActivity(new Intent(this, BarChartActivity.class));
+            return true;
+        }
 
         return super.onOptionsItemSelected(item);
     }
