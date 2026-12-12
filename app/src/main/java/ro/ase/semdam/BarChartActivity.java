@@ -1,5 +1,6 @@
 package ro.ase.semdam;
 
+import android.graphics.Color;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -36,6 +37,20 @@ public class BarChartActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        if(getIntent().getBooleanExtra("histograma", false)) {
+            Map<String, Integer> peStare = new LinkedHashMap<>();
+            if(!sursa.isEmpty()) {
+                peStare.put("Activ", 0);
+                peStare.put("Inactiv", 0);
+            }
+            for(Abonament a : sursa) {
+                peStare.merge(a.isActiv() ? "Activ" : "Inactiv", 1, Integer::sum);
+            }
+            binding.barChart.setPrag(5, Color.BLUE, Color.YELLOW);
+            binding.barChart.setDate(peStare);
+            return;
+        }
 
         Map<String, Integer> peFrecventa = new LinkedHashMap<>();
         for(Abonament a : sursa) {

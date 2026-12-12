@@ -34,4 +34,10 @@
         android:title="Grafic"
         app:showAsAction="never"
         />
+
+    <item
+        android:id="@+id/action_histograma"
+        android:title="Histograma"
+        app:showAsAction="never"
+        />
 </menu>

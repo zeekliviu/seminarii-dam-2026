@@ -146,6 +146,13 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(this, BarChartActivity.class));
             return true;
         }
+        if(id == R.id.action_histograma) {
+            BarChartActivity.sursa = abonamente;
+            Intent intent = new Intent(this, BarChartActivity.class);
+            intent.putExtra("histograma", true);
+            startActivity(intent);
+            return true;
+        }
 
         return super.onOptionsItemSelected(item);
     }
