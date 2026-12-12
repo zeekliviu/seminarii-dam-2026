@@ -1,5 +1,6 @@
 package ro.ase.semdam;
 
+import android.graphics.Color;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -10,6 +11,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,6 +37,20 @@ public class BarChartActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        if(getIntent().getBooleanExtra("histograma", false)) {
+            Map<String, Integer> peStare = new LinkedHashMap<>();
+            if(!sursa.isEmpty()) {
+                peStare.put("Nou", 0);
+                peStare.put("Second-hand", 0);
+            }
+            for(Anunt a : sursa) {
+                peStare.merge(a.isNou() ? "Nou" : "Second-hand", 1, Integer::sum);
+            }
+            binding.barChart.setPrag(6, Color.RED, Color.GREEN);
+            binding.barChart.setDate(peStare);
+            return;
+        }
 
         Map<String, Integer> peCategorie = new HashMap<>();
         for(Anunt a : sursa) {

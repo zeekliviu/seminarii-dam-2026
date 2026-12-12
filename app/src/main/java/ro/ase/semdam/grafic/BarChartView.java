@@ -10,14 +10,19 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class BarChartView extends View {
 
-    private Map<String, Integer> date = new HashMap<>();
+    private Map<String, Integer> date = new LinkedHashMap<>();
     private final Paint paintBara = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paintText = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    private boolean cuPrag = false;
+    private int prag;
+    private int culoarePestePrag;
+    private int culoareRestul;
 
     public BarChartView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -28,11 +33,19 @@ public class BarChartView extends View {
 
     public void setDate(Map<String, Integer> date) {
         if(date!=null) {
-            this.date = new HashMap<>(date);
+            this.date = new LinkedHashMap<>(date);
         }
         else {
-            this.date = new HashMap<>();
+            this.date = new LinkedHashMap<>();
         }
+        invalidate();
+    }
+
+    public void setPrag(int prag, int culoarePestePrag, int culoareRestul) {
+        this.cuPrag = true;
+        this.prag = prag;
+        this.culoarePestePrag = culoarePestePrag;
+        this.culoareRestul = culoareRestul;
         invalidate();
     }
 
@@ -70,8 +83,17 @@ public class BarChartView extends View {
             float left = x;
             float right = x + latimeBara;
 
+            if(cuPrag) {
+                paintBara.setColor(e.getValue() > prag ? culoarePestePrag : culoareRestul);
+            }
             canvas.drawRect(left, top, right, bottom, paintBara);
             canvas.drawText(e.getKey(), left, bottom + 48f, paintText);
+
+            if(cuPrag) {
+                String valoare = String.valueOf(e.getValue());
+                float xValoare = left + latimeBara / 2f - paintText.measureText(valoare) / 2f;
+                canvas.drawText(valoare, xValoare, top - 12f, paintText);
+            }
 
             x += latimeBara * 2f;
         }
