@@ -38,3 +38,12 @@ La finalul probei, vă anunț când începe predarea. Aveți **5 minute** pentru
 - [Proba practică 2 - 1088](https://online.ase.ro/mod/assign/view.php?id=714406)
 
 Încărcați **un singur fișier `.zip`**, cel generat în `moodle/`, nu arhiva `.7z` de pe Desktop. Salvați modificările și verificați pe Moodle că apare fișierul corect. Aveți o singură încercare. Lucrările nepredate la timp nu se punctează.
+
+## 5. Soluții oficiale
+
+- [1086 – Biblioteca universitară](https://github.com/zeekliviu/seminarii-dam-2026/tree/Proba2-solutie-grupa1086/proba2)
+- [1088 – Centrul de printare](https://github.com/zeekliviu/seminarii-dam-2026/tree/Proba2-solutie-grupa1088/proba2)
+
+Pe branch-ul grupei voastre, actualizați proiectul cu `git pull`. În Android Studio, alegeți **File → Open** și deschideți folderul `proba2/` ca proiect separat. Aveți nevoie de internet la prima sincronizare și la prima rulare a testelor.
+
+Comparați rezolvarea cu `ENUNT.md` și rulați clasa `Proba2Test`. Ambele soluții folosesc aceleași teste ca la probă.
