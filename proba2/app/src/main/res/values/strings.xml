@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Centrul de printare</string>
+    <string name="ultima">Ultima selecție</string>
+    <string name="salveaza">Salvează comenzi</string>
+    <string name="grafic">Pagini finalizate pe tipuri de printare</string>
+</resources>
